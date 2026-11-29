@@ -92,9 +92,10 @@ const desktop = window.matchMedia('(min-width: 900px)');
 let stage = -1;
 
 function updateSteps() {
-  if (!build || !desktop.matches) return;
+  if (!build) return;
   // активний — останній крок, чий центр уже піднявся вище 60% висоти екрана
-  const line = window.innerHeight * 0.6;
+  // на телефоні текст кроків нижче закріпленого вікна, тому лінія нижче
+  const line = window.innerHeight * (desktop.matches ? 0.6 : 0.74);
   let next = 0;
   steps.forEach((step, i) => {
     const r = step.getBoundingClientRect();
