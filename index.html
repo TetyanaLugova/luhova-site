@@ -106,6 +106,14 @@
               "minPrice": 12000,
               "priceCurrency": "UAH"
             }
+          },
+          {
+            "@type": "Offer",
+            "itemOffered": {
+              "@type": "Service",
+              "name": "LMS-платформа для навчання",
+              "description": "Власна платформа для онлайн-курсів і шкіл: уроки й модулі, кабінет учня, доступ після оплати, прогрес навчання. Ціна після брифу."
+            }
           }
         ]
       }
@@ -230,10 +238,6 @@
       <div class="hero__grid" aria-hidden="true"></div>
       <div class="container hero__inner">
         <div class="hero__text intro">
-          <ul class="pills">
-            <li class="pill">Сайти з нуля</li>
-            <li class="pill pill--accent">2 роки комерційної розробки</li>
-          </ul>
           <h1 class="hero__title">
             <span class="line"><span>Сайти з нуля</span></span>
             <span class="line"><span>під вашу</span></span>
@@ -249,12 +253,45 @@
           </div>
         </div>
         <div class="hero__visual intro">
-          <div class="orb" aria-hidden="true">
-            <canvas class="orb__canvas"></canvas>
-            <span class="orb__label orb__label--tl">LUHOVA / 2026</span>
-            <span class="orb__label orb__label--tr">rot <b data-rot>000</b>°</span>
-            <span class="orb__label orb__label--bl">[ сайти з нуля ]</span>
-            <span class="orb__label orb__label--br">N° 01</span>
+          <!-- Готовий сайт, під яким «лінза» показує каркас і код -->
+          <div class="orb xray" aria-hidden="true">
+            <div class="xray__win">
+              <div class="xray__bar"><i></i><i></i><i></i><span>pivonia.ua</span></div>
+              <div class="xray__view">
+                <!-- шар 1: готовий дизайн -->
+                <div class="xray__layer xray__design">
+                  <span class="xd-logo" style="--x:6;--y:6">Півонія<b>.</b></span>
+                  <span class="xd-nav" style="--x:58;--y:6.5"><i>Букети</i><i>Доставка</i><i>Контакти</i></span>
+                  <span class="xd-title" style="--x:6;--y:20;--w:54">Букети, що <em>говорять</em> за вас</span>
+                  <span class="xd-lead" style="--x:6;--y:47;--w:50">Зберемо й доставимо по Києву за 2 години</span>
+                  <span class="xd-btn" style="--x:6;--y:58;--w:30;--h:9">Замовити букет</span>
+                  <span class="xd-img" style="--x:63;--y:18;--w:31;--h:50">
+                    <svg viewBox="0 0 100 100" fill="none">
+                      <path d="M50 58v34M50 74c-8-2-14-8-16-16M50 80c8-2 13-7 15-14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+                      <g fill="currentColor"><circle cx="50" cy="40" r="13"/><circle cx="36" cy="34" r="11" opacity=".75"/><circle cx="64" cy="34" r="11" opacity=".75"/><circle cx="42" cy="22" r="10" opacity=".55"/><circle cx="58" cy="22" r="10" opacity=".55"/></g>
+                      <circle cx="50" cy="38" r="5" fill="#141114" opacity=".35"/>
+                    </svg>
+                  </span>
+                  <span class="xd-card" style="--x:6;--y:75;--w:27.3;--h:18"><b>Півонії</b><i>від 900 грн</i></span>
+                  <span class="xd-card" style="--x:36.3;--y:75;--w:27.3;--h:18"><b>Троянди</b><i>від 700 грн</i></span>
+                  <span class="xd-card" style="--x:66.6;--y:75;--w:27.4;--h:18"><b>Сезонні</b><i>від 500 грн</i></span>
+                </div>
+                <!-- шар 2: каркас і код (видно лише під лінзою) -->
+                <div class="xray__layer xray__code">
+                  <span class="xc" style="--x:6;--y:5;--w:22;--h:7"><u>&lt;a class="brand"&gt;</u></span>
+                  <span class="xc" style="--x:58;--y:5;--w:36;--h:7"><u>&lt;nav&gt;</u> ×3 посилання</span>
+                  <span class="xc" style="--x:6;--y:19;--w:54;--h:25"><u>&lt;h1&gt;</u> Unbounded · 48/1.1<br>letter-spacing: -.03em</span>
+                  <span class="xc" style="--x:6;--y:46;--w:50;--h:8"><u>&lt;p class="lead"&gt;</u></span>
+                  <span class="xc xc--accent" style="--x:6;--y:58;--w:30;--h:9"><u>&lt;a class="btn"&gt;</u> → #order</span>
+                  <span class="xc xc--img" style="--x:63;--y:18;--w:31;--h:50"><u>&lt;img loading="lazy"&gt;</u><br>640×800 · webp · 38 КБ</span>
+                  <span class="xc" style="--x:6;--y:75;--w:27.3;--h:18"><u>&lt;article&gt;</u></span>
+                  <span class="xc" style="--x:36.3;--y:75;--w:27.3;--h:18"><u>&lt;article&gt;</u></span>
+                  <span class="xc" style="--x:66.6;--y:75;--w:27.4;--h:18"><u>&lt;article&gt;</u></span>
+                </div>
+                <span class="xray__lens"></span>
+              </div>
+            </div>
+            <span class="orb__label xray__hint">[ наведіть, щоб побачити код ]</span>
           </div>
         </div>
       </div>
@@ -269,7 +306,7 @@
     </div>
 
     <!-- 3. Про мене -->
-    <section class="section about" id="about">
+    <section class="section about" id="about" hidden>
       <div class="container">
         <div class="about__head">
           <div>
@@ -298,6 +335,54 @@
             <p>Підбираю технологію під задачу: від швидкого лендингу до сайту з адмінкою.</p>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <!-- 5. Переваги -->
+    <section class="section why">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Переваги</p>
+          <h2 class="h2">Який сайт отримає <em>ваш бізнес</em></h2>
+        </div>
+        <div class="why__grid">
+          <div class="why__item">
+            <div class="why__top"><span class="why__idx">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+            <div class="why__demo demo-speed" aria-hidden="true"><span class="ds-bar"><i></i></span><span class="ds-t"><span class="ds-idle">завантаження…</span><span class="ds-done"><b>0.8 с</b> ⚡</span></span></div>
+            <h3>Працює швидко</h3>
+            <p>Без зайвого коду й «наворотів», які гальмують сторінку.</p>
+          </div>
+          <div class="why__item">
+            <div class="why__top"><span class="why__idx">02</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="M8 12h8"/></svg></div>
+            <div class="why__demo demo-cost" aria-hidden="true"><span class="dc dc--keep">Ваш сайт</span><span class="dc">Підписка конструктора</span><span class="dc">Платні плагіни</span><span class="dc">Зайві функції</span></div>
+            <h3>Без зайвих витрат</h3>
+            <p>Не платите за адмінку, якщо вона вам ні до чого.</p>
+          </div>
+          <div class="why__item">
+            <div class="why__top"><span class="why__idx">03</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 20h4L19 9l-4-4L4 16v4Z"/><path pathLength="1" d="m13 7 4 4"/></svg></div>
+            <div class="why__demo demo-edit" aria-hidden="true"><span class="de-field"><span data-type="Ваш новий заголовок" data-from="Старий заголовок">Старий заголовок</span><i class="de-caret"></i></span><span class="de-save"><span class="de-idle">Зберегти</span><span class="de-done">Збережено ✓</span></span></div>
+            <h3>Зручна адмінка</h3>
+            <p>Потрібна — зроблю таку, щоб ви самі міняли тексти й фото.</p>
+          </div>
+          <div class="why__item">
+            <div class="why__top"><span class="why__idx">04</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 3 3 8l9 5 9-5-9-5Z"/><path pathLength="1" d="m3 16 9 5 9-5"/></svg></div>
+            <div class="why__demo demo-style" aria-hidden="true"><i></i><i></i><i></i><b>Aa</b></div>
+            <h3>Ваш стиль</h3>
+            <p>Виглядає як ваш бізнес, а не «як у шаблоні».</p>
+          </div>
+          <div class="why__item">
+            <div class="why__top"><span class="why__idx">05</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect pathLength="1" x="7" y="2.5" width="10" height="19" rx="2.5"/><path pathLength="1" d="M11 18.5h2"/></svg></div>
+            <div class="why__demo demo-mobile" aria-hidden="true"><span class="dm-screen"><i></i><i></i><i></i></span></div>
+            <h3>Зручно з телефона</h3>
+            <p>Більшість клієнтів прийдуть з Instagram, тож сайт спершу продуманий для смартфона.</p>
+          </div>
+          <div class="why__item">
+            <div class="why__top"><span class="why__idx">06</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="11" cy="11" r="7"/><path pathLength="1" d="m20 20-4-4"/><path pathLength="1" d="M11 8v6M8 11h6"/></svg></div>
+            <div class="why__demo demo-ai" aria-hidden="true"><span class="da-q">✦ <span data-type="хто зробить мені сайт?" data-from=""></span><i class="de-caret"></i></span><span class="da-a"><b>Luhova.</b> — сайти з нуля, luhova.com</span></div>
+            <h3>Готовий до ШІ-пошуку</h3>
+            <p>Вас знайде не лише Google, а й ChatGPT: сайт відкритий для ШІ-пошуку й має розмітку, яку розуміють пошуковики.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -336,49 +421,15 @@
             </ul>
             <p class="card__price">від <b>12 000 грн</b></p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. Чому з нуля -->
-    <section class="section why">
-      <div class="container">
-        <div class="section__head">
-          <p class="eyebrow">Підхід</p>
-          <h2 class="h2">Підбираю технологію під задачу, <em>а не задачу під технологію</em></h2>
-        </div>
-        <div class="why__grid">
-          <div class="why__item">
-            <div class="why__top"><span class="why__idx">01</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
-            <h3>Працює швидко</h3>
-            <p>Без зайвого коду й «наворотів», які гальмують сторінку.</p>
-          </div>
-          <div class="why__item">
-            <div class="why__top"><span class="why__idx">02</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="M8 12h8"/></svg></div>
-            <h3>Без зайвих витрат</h3>
-            <p>Не платите за адмінку, якщо вона вам ні до чого.</p>
-          </div>
-          <div class="why__item">
-            <div class="why__top"><span class="why__idx">03</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M4 20h4L19 9l-4-4L4 16v4Z"/><path pathLength="1" d="m13 7 4 4"/></svg></div>
-            <h3>Зручна адмінка</h3>
-            <p>Потрібна — зроблю таку, щоб ви самі міняли тексти й фото.</p>
-          </div>
-          <div class="why__item">
-            <div class="why__top"><span class="why__idx">04</span><svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 3 3 8l9 5 9-5-9-5Z"/><path pathLength="1" d="m3 16 9 5 9-5"/></svg></div>
-            <h3>Ваш стиль</h3>
-            <p>Виглядає як ваш бізнес, а не «як у шаблоні».</p>
-          </div>
-          <div class="why__item">
-            <div class="why__top"><span class="why__idx">05</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect pathLength="1" x="7" y="2.5" width="10" height="19" rx="2.5"/><path pathLength="1" d="M11 18.5h2"/></svg></div>
-            <h3>Зручно з телефона</h3>
-            <p>Більшість клієнтів прийдуть з Instagram, тож сайт спершу продуманий для смартфона.</p>
-          </div>
-          <div class="why__item">
-            <div class="why__top"><span class="why__idx">06</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle pathLength="1" cx="11" cy="11" r="7"/><path pathLength="1" d="m20 20-4-4"/><path pathLength="1" d="M11 8v6M8 11h6"/></svg></div>
-            <h3>Готовий до ШІ-пошуку</h3>
-            <p>Вас знайде не лише Google, а й ChatGPT: сайт відкритий для ШІ-пошуку й має розмітку, яку розуміють пошуковики.</p>
-          </div>
-        </div>
+          <article class="card">
+            <span class="card__index">04</span>
+            <h3 class="card__title">LMS-платформа для навчання</h3>
+            <p class="card__text">Власна платформа для курсів і шкіл: уроки, кабінет учня, доступ після оплати. Без щомісячних комісій сторонніх сервісів.</p>
+            <ul class="tags">
+              <li>Кабінет учня</li><li>Уроки й модулі</li><li>Доступ після оплати</li><li>Прогрес навчання</li>
+            </ul>
+            <p class="card__price">ціна <b>після брифу</b></p>
+          </article>
         </div>
       </div>
     </section>
@@ -421,6 +472,94 @@
           <p class="eyebrow">Як я працюю</p>
           <h2 class="h2">П'ять кроків <em>до запуску</em></h2>
         </div>
+        <div class="process__grid">
+          <!-- Сайт збирається по кроках: шари з data-l вмикаються, коли доходимо до кроку -->
+          <div class="build" aria-hidden="true" data-stage="0">
+            <div class="build__win">
+              <div class="build__bar">
+                <i></i><i></i><i></i>
+                <span class="build__url"><b class="build__live"></b>vash-sait.ua</span>
+              </div>
+              <div class="build__screen">
+                <!-- 1. Бриф: порожнє полотно з сіткою -->
+                <div class="bl" data-l="1"><span class="b-grid"></span></div>
+
+                <!-- 2. Структура: сірі блоки -->
+                <div class="bl" data-l="2">
+                  <span class="wf" style="--x:6;--y:6;--w:14;--h:6;--d:0"></span>
+                  <span class="wf" style="--x:60;--y:7.5;--w:9;--h:3;--d:1"></span>
+                  <span class="wf" style="--x:72;--y:7.5;--w:9;--h:3;--d:1"></span>
+                  <span class="wf" style="--x:84;--y:7.5;--w:10;--h:3;--d:1"></span>
+                  <span class="wf" style="--x:6;--y:22;--w:46;--h:8;--d:2"></span>
+                  <span class="wf" style="--x:6;--y:32;--w:34;--h:8;--d:2"></span>
+                  <span class="wf" style="--x:6;--y:45;--w:40;--h:3;--d:3"></span>
+                  <span class="wf" style="--x:6;--y:55;--w:20;--h:8;--d:3"></span>
+                  <span class="wf wf--img" style="--x:58;--y:20;--w:36;--h:44;--d:4"></span>
+                  <span class="wf" style="--x:6;--y:72;--w:27.3;--h:20;--d:5"></span>
+                  <span class="wf" style="--x:36.3;--y:72;--w:27.3;--h:20;--d:5"></span>
+                  <span class="wf" style="--x:66.6;--y:72;--w:27.4;--h:20;--d:5"></span>
+                </div>
+
+                <!-- 3. Дизайн: кольори, шрифти, ілюстрація -->
+                <div class="bl" data-l="3">
+                  <span class="d-bg"></span>
+                  <span class="d-logo" style="--x:6;--y:6;--d:1">Зерно<b>.</b></span>
+                  <span class="d-nav" style="--x:60;--y:6.5;--d:1"><i>Меню</i><i>Кава</i><i>Контакти</i></span>
+                  <span class="d-title" style="--x:6;--y:21;--w:50;--d:2">Кава, яку <em>хочеться</em> повторити</span>
+                  <span class="d-lead" style="--x:6;--y:44.5;--w:44;--d:3">Обсмажуємо щотижня й привеземо додому</span>
+                  <span class="d-btn" style="--x:6;--y:55;--w:20;--h:8;--d:3">Замовити</span>
+                  <span class="d-img" style="--x:58;--y:20;--w:36;--h:44;--d:4">
+                    <svg viewBox="0 0 100 100" fill="none">
+                      <path d="M40 30c-4-6 4-9 0-15M52 30c-4-6 4-9 0-15M64 30c-4-6 4-9 0-15" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+                      <path d="M26 40h50v14a25 25 0 0 1-50 0z" fill="currentColor"/>
+                      <path d="M76 46h5a8 8 0 0 1 0 16h-7" stroke="currentColor" stroke-width="4"/>
+                      <ellipse cx="51" cy="86" rx="34" ry="5" fill="currentColor" opacity=".35"/>
+                    </svg>
+                  </span>
+                  <span class="d-card" style="--x:6;--y:72;--w:27.3;--h:20;--d:5"><b>Еспресо</b><i>від 45 грн</i></span>
+                  <span class="d-card" style="--x:36.3;--y:72;--w:27.3;--h:20;--d:5"><b>Фільтр</b><i>від 60 грн</i></span>
+                  <span class="d-card" style="--x:66.6;--y:72;--w:27.4;--h:20;--d:5"><b>Десерти</b><i>від 80 грн</i></span>
+                </div>
+
+                <!-- 5. Запуск: прийшла заявка -->
+                <div class="bl" data-l="5">
+                  <span class="d-toast" style="--d:3"><b></b>Нова заявка з сайту<i>щойно</i></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Деталі навколо вікна -->
+            <div class="bl" data-l="1">
+              <span class="f-note" style="--d:1">
+                <b>Бриф</b>
+                <i>Хто ваші клієнти</i>
+                <i>Що продаємо</i>
+                <i>Мета: заявки</i>
+              </span>
+            </div>
+            <div class="bl" data-l="2">
+              <span class="f-chip f-chip--path" style="--d:6">Головна → Меню → Заявка</span>
+            </div>
+            <div class="bl" data-l="3">
+              <span class="f-palette" style="--d:6"><i></i><i></i><i></i><i></i><b>Aa</b></span>
+            </div>
+            <div class="bl" data-l="4">
+              <span class="f-phone" style="--d:1">
+                <span class="f-phone__screen">
+                  <b>Зерно<em>.</em></b>
+                  <i></i><i></i>
+                  <u>Замовити</u>
+                  <s></s>
+                </span>
+              </span>
+              <span class="f-speed" style="--d:3"><b>98</b>швидкість</span>
+              <span class="f-chip f-chip--code" style="--d:2">&lt;/&gt; код з нуля</span>
+            </div>
+            <div class="bl" data-l="5">
+              <span class="f-search" style="--d:1"><i>Google ✓</i><i>Bing ✓</i><i>ШІ-пошук ✓</i></span>
+            </div>
+          </div>
+
         <ol class="steps">
           <li class="step">
             <span class="step__num">01</span>
@@ -458,10 +597,56 @@
             </div>
           </li>
         </ol>
+        </div>
       </div>
     </section>
 
     <!-- 8. Відгуки — додати, коли буде хоча б 2 -->
+
+    <!-- 10. Форма -->
+    <section class="section contact" id="contact">
+      <div class="container contact__inner">
+        <svg class="deco-rings" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle r="190" class="r1"/><circle r="160" class="r2"/><circle r="128" class="r3"/><circle r="96" class="r4"/>
+          <path d="M-200 0H200M0-200V200" class="r1"/>
+        </svg>
+        <div class="contact__intro">
+          <p class="eyebrow">Заявка</p>
+          <h2 class="h2">Обговоримо <em>ваш проєкт?</em></h2>
+          <div class="contact__links">
+            <a href="https://instagram.com/lugovatania" target="_blank" rel="noopener">Instagram</a>
+            <a href="#" target="_blank" rel="noopener">Telegram</a>
+          </div>
+        </div>
+        <form class="form" id="form" novalidate>
+          <label class="field">
+            <span>Ваше ім'я</span>
+            <input type="text" name="name" required autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>Telegram або телефон</span>
+            <input type="text" name="contact" required autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span>Ваш бізнес або посилання на Instagram / сайт</span>
+            <input type="text" name="business" />
+          </label>
+          <fieldset class="choice">
+            <legend>Що потрібно?</legend>
+            <label><input type="radio" name="type" value="Лендинг" /><span>Лендинг</span></label>
+            <label><input type="radio" name="type" value="Багатосторінковий сайт" /><span>Багатосторінковий сайт</span></label>
+            <label><input type="radio" name="type" value="Інтернет-магазин" /><span>Інтернет-магазин</span></label>
+            <label><input type="radio" name="type" value="LMS-платформа" /><span>LMS-платформа</span></label>
+            <label><input type="radio" name="type" value="Ще не знаю" checked /><span>Ще не знаю</span></label>
+          </fieldset>
+          <!-- Антиспам-пастка -->
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <button type="submit" class="btn btn--accent btn--lg btn--block">Надіслати</button>
+          <!-- Політика приховано до запуску: <p class="form__note">Натискаючи «Надіслати», ви погоджуєтеся з <a href="privacy.html">політикою конфіденційності</a>.</p> -->
+          <p class="form__status" role="status"></p>
+        </form>
+      </div>
+    </section>
 
     <!-- 9. FAQ -->
     <section class="section faq" id="faq">
@@ -508,51 +693,6 @@
             <p>Дедалі більше людей шукають через ШІ. Я технічно готую сайт до пошуку в Google, Bing і ШІ: відкриваю його для пошукових ботів, додаю розмітку й структуру, яку ШІ легко прочитати. А бонусом під час запуску підключаю сайт до Google і Bing (на Bing спирається пошук ChatGPT). Гарантувати місце у відповіді ШІ не може ніхто, а просуванням займається SEO-фахівець, але з таким сайтом йому буде легко працювати.</p>
           </details>
         </div>
-      </div>
-    </section>
-
-    <!-- 10. Форма -->
-    <section class="section contact" id="contact">
-      <div class="container contact__inner">
-        <svg class="deco-rings" viewBox="-200 -200 400 400" aria-hidden="true">
-          <circle r="190" class="r1"/><circle r="160" class="r2"/><circle r="128" class="r3"/><circle r="96" class="r4"/>
-          <path d="M-200 0H200M0-200V200" class="r1"/>
-        </svg>
-        <div class="contact__intro">
-          <p class="eyebrow">Заявка</p>
-          <h2 class="h2">Обговоримо <em>ваш проєкт?</em></h2>
-          <p>Заповніть форму — відповім протягом дня. Або напишіть напряму:</p>
-          <div class="contact__links">
-            <a href="https://instagram.com/lugovatania" target="_blank" rel="noopener">Instagram</a>
-            <a href="#" target="_blank" rel="noopener">Telegram</a>
-          </div>
-        </div>
-        <form class="form" id="form" novalidate>
-          <label class="field">
-            <span>Ваше ім'я</span>
-            <input type="text" name="name" required autocomplete="name" />
-          </label>
-          <label class="field">
-            <span>Telegram або телефон</span>
-            <input type="text" name="contact" required autocomplete="tel" />
-          </label>
-          <label class="field">
-            <span>Ваш бізнес або посилання на Instagram / сайт</span>
-            <input type="text" name="business" />
-          </label>
-          <fieldset class="choice">
-            <legend>Що потрібно?</legend>
-            <label><input type="radio" name="type" value="Лендинг" /><span>Лендинг</span></label>
-            <label><input type="radio" name="type" value="Багатосторінковий сайт" /><span>Багатосторінковий сайт</span></label>
-            <label><input type="radio" name="type" value="Інтернет-магазин" /><span>Інтернет-магазин</span></label>
-            <label><input type="radio" name="type" value="Ще не знаю" checked /><span>Ще не знаю</span></label>
-          </fieldset>
-          <!-- Антиспам-пастка -->
-          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <button type="submit" class="btn btn--accent btn--lg btn--block">Надіслати</button>
-          <!-- Політика приховано до запуску: <p class="form__note">Натискаючи «Надіслати», ви погоджуєтеся з <a href="privacy.html">політикою конфіденційності</a>.</p> -->
-          <p class="form__status" role="status"></p>
-        </form>
       </div>
     </section>
   </main>

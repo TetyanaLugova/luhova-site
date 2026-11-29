@@ -84,22 +84,29 @@ if ('IntersectionObserver' in window) {
   [...fadeTargets, ...clipTargets].forEach((el) => el.classList.add('is-visible'));
 }
 
-// ---------- Липкі картки процесу (тільки десктоп) ----------
+// ---------- Процес: сайт збирається по кроках (тільки десктоп) ----------
 const steps = [...document.querySelectorAll('.step')];
+const build = document.querySelector('.build');
+const layers = build ? [...build.querySelectorAll('[data-l]')] : [];
 const desktop = window.matchMedia('(min-width: 900px)');
+let stage = -1;
 
 function updateSteps() {
-  if (!desktop.matches) return;
+  if (!build || !desktop.matches) return;
+  // активний — останній крок, чий центр уже піднявся вище 60% висоти екрана
+  const line = window.innerHeight * 0.6;
+  let next = 0;
   steps.forEach((step, i) => {
-    const next = steps[i + 1];
-    if (!next) return;
-    const a = step.getBoundingClientRect();
-    const b = next.getBoundingClientRect();
-    // 0 — наступна картка ще далеко, 1 — повністю накрила поточну
-    const p = Math.min(Math.max((a.bottom - b.top) / a.height, 0), 1);
-    step.style.setProperty('--p', p.toFixed(3));
+    const r = step.getBoundingClientRect();
+    if (r.top + r.height / 2 < line) next = i + 1;
   });
+  if (next === stage) return;
+  stage = next;
+  build.dataset.stage = stage;
+  layers.forEach((l) => l.classList.toggle('on', +l.dataset.l <= stage));
+  steps.forEach((s, i) => s.classList.toggle('is-active', i + 1 === stage));
 }
+window.addEventListener('resize', updateSteps);
 
 // ---------- Один спільний цикл requestAnimationFrame ----------
 let ticking = false;
@@ -201,18 +208,138 @@ function drawLogos(t) {
   });
 }
 
+// ---------- Фігури з крапок для hero ----------
+// крапка: [x, y, z, акцент?, тьмяна?]
+const MORPH_N = 360;
+const MORPH_SEQ = ['cube', 'browser', 'phone', 'letter'];
+
+function line(out, x1, y1, x2, y2, step = 0.08, z = 0, acc = 0, dim = 0) {
+  const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / step));
+  for (let i = 0; i <= n; i++) out.push([x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n, z, acc, dim]);
+}
+function rect(out, x1, y1, x2, y2, step, z = 0, acc = 0, dim = 0) {
+  line(out, x1, y1, x2, y1, step, z, acc, dim); line(out, x2, y1, x2, y2, step, z, acc, dim);
+  line(out, x2, y2, x1, y2, step, z, acc, dim); line(out, x1, y2, x1, y1, step, z, acc, dim);
+}
+function fill(out, x1, y1, x2, y2, step, z = 0, acc = 0, dim = 0) {
+  for (let x = x1; x <= x2 + 1e-6; x += step) for (let y = y1; y <= y2 + 1e-6; y += step) out.push([x, y, z, acc, dim]);
+}
+
+function shapeCube() {
+  const o = [];
+  CUBE_E.forEach(([a, b]) => {
+    const A = CUBE_V[a], B = CUBE_V[b];
+    for (let i = 0; i <= 10; i++) { const u = i / 10; o.push([A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u, 0, 0]); }
+  });
+  CUBE_F.forEach((f) => {
+    const [a, b, , d] = f.map((i) => CUBE_V[i]);
+    for (let i = 1; i < 6; i++) for (let j = 1; j < 6; j++) {
+      const u = i / 6, v = j / 6;
+      o.push([0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u + (d[k] - a[k]) * v).concat([1, 1]));
+    }
+  });
+  const v0 = CUBE_V[0];
+  for (let i = 0; i < 8; i++) o.push([v0[0], v0[1], v0[2], 1, 0]);
+  return o;
+}
+function shapeBrowser() {
+  const o = [];
+  rect(o, -1.6, -1.1, 1.6, 1.1, 0.09);
+  line(o, -1.6, -0.78, 1.6, -0.78, 0.09);
+  [-1.42, -1.27, -1.12].forEach((x) => fill(o, x - 0.03, -0.97, x + 0.03, -0.91, 0.06, 0, 1));
+  line(o, -1.3, -0.45, 0.05, -0.45, 0.07);
+  line(o, -1.3, -0.28, -0.3, -0.28, 0.07);
+  line(o, -1.3, -0.05, -0.15, -0.05, 0.1, 0, 0, 1);
+  fill(o, -1.3, 0.12, -0.55, 0.3, 0.06, 0, 1);
+  rect(o, 0.3, -0.55, 1.35, 0.35, 0.08, 0, 1);
+  line(o, 0.3, -0.55, 1.35, 0.35, 0.1, 0, 1, 1);
+  line(o, 1.35, -0.55, 0.3, 0.35, 0.1, 0, 1, 1);
+  [-1.3, -0.4, 0.5].forEach((x) => rect(o, x, 0.55, x + 0.8, 0.92, 0.1, 0, 0, 1));
+  return o;
+}
+function shapePhone() {
+  const o = [];
+  rect(o, -0.68, -1.3, 0.68, 1.3, 0.08);
+  line(o, -0.18, -1.15, 0.18, -1.15, 0.06);
+  line(o, -0.48, -0.85, 0.35, -0.85, 0.07);
+  line(o, -0.48, -0.68, 0.1, -0.68, 0.07);
+  line(o, -0.48, -0.5, 0.2, -0.5, 0.1, 0, 0, 1);
+  fill(o, -0.48, -0.32, 0.48, -0.14, 0.06, 0, 1);
+  fill(o, -0.48, 0.02, 0.48, 0.85, 0.12, 0, 1, 1);
+  line(o, -0.22, 1.13, 0.22, 1.13, 0.06);
+  return o;
+}
+function shapeLetter() {
+  const o = [];
+  [-0.18, 0.18].forEach((z) => {
+    fill(o, -1.0, -1.25, -0.52, 1.25, 0.12, z);
+    fill(o, -0.4, 0.77, 0.6, 1.25, 0.12, z);
+    o.push([1.0, 1.04, z, 1, 0]);
+    for (let a = 0; a < Math.PI * 2; a += 0.52) o.push([1.0 + Math.cos(a) * 0.11, 1.04 + Math.sin(a) * 0.11, z, 1, 0]);
+    for (let a = 0; a < Math.PI * 2; a += 0.3) o.push([1.0 + Math.cos(a) * 0.22, 1.04 + Math.sin(a) * 0.22, z, 1, 0]);
+  });
+  return o;
+}
+function shapeCloud() {
+  const o = [];
+  for (let i = 0; i < MORPH_N; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = 1.2 + Math.random() * 1.4;
+    const s = Math.sqrt(1 - u * u);
+    o.push([Math.cos(a) * s * r, u * r, Math.sin(a) * s * r, Math.random() < 0.15 ? 1 : 0, 1]);
+  }
+  return o;
+}
+// рівно MORPH_N крапок: зайві відкидаємо випадково, бракує — дублюємо з легким зсувом
+function toN(pts) {
+  const a = pts.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.length >= MORPH_N) return a.slice(0, MORPH_N);
+  const out = a.slice();
+  while (out.length < MORPH_N) {
+    const p = a[out.length % a.length];
+    out.push([p[0] + (Math.random() - 0.5) * 0.04, p[1] + (Math.random() - 0.5) * 0.04, p[2], p[3], p[4]]);
+  }
+  return out;
+}
+const MORPH_SHAPES = {
+  cloud: toN(shapeCloud()),
+  cube: toN(shapeCube()),
+  browser: toN(shapeBrowser()),
+  phone: toN(shapePhone()),
+  letter: toN(shapeLetter()),
+};
+const morph = {
+  t0: null, last: 0, rotY: 0.6, rotX: -0.55, mouse: null,
+  delay: Array.from({ length: MORPH_N }, () => Math.random() * 0.35),
+  noise: Array.from({ length: MORPH_N }, () => { const a = Math.random() * 6.28, u = Math.random() * 2 - 1, s = Math.sqrt(1 - u * u); return [Math.cos(a) * s, u, Math.sin(a) * s]; }),
+  ox: new Float32Array(MORPH_N), oy: new Float32Array(MORPH_N),
+};
+const HOLD = 2800, MORPH_MS = 1600, INTRO = 300;
+function morphTimeline(el) {
+  if (reduceMotion) return { fromKey: 'cube', toKey: 'cube', to: 0, phase: 1 };
+  el -= INTRO;
+  if (el < 0) return { fromKey: 'cloud', toKey: 'cloud', to: 0, phase: 0 };
+  const seg = Math.floor(el / (HOLD + MORPH_MS)), within = el % (HOLD + MORPH_MS);
+  const to = seg % MORPH_SEQ.length;
+  const fromKey = seg === 0 ? 'cloud' : MORPH_SEQ[(seg - 1) % MORPH_SEQ.length];
+  return { fromKey, toKey: MORPH_SEQ[to], to, phase: Math.min(within / MORPH_MS, 1) };
+}
+
 // ---------- Великий куб у hero ----------
 const orbCanvas = document.querySelector('.orb__canvas');
 const rotLabel = document.querySelector('[data-rot]');
+const numLabel = document.querySelector('.orb__label--br');
 const rootStyle = getComputedStyle(document.documentElement);
 const COL = {
-  accent: rootStyle.getPropertyValue('--accent-text').trim() || '#c9628a',
+  accent: rootStyle.getPropertyValue('--accent-text').trim() || '#ffd43b',
   text: rootStyle.getPropertyValue('--text').trim() || '#f7f0f1',
-  violet: rootStyle.getPropertyValue('--violet').trim() || '#8f2352',
+  violet: rootStyle.getPropertyValue('--violet').trim() || '#ffd43b',
 };
 const ctx = orbCanvas && orbCanvas.getContext('2d');
 let W = 0, dpr = 1, orbVisible = true;
 let tilt = { x: 0, y: 0 }, tiltTarget = { x: 0, y: 0 };
+// обертання мишкою / пальцем: накопичений кут + інерція після відпускання
+const spin = { x: 0, y: 0, vx: 0, vy: 0, dragging: false, lx: 0, ly: 0 };
 
 function sizeOrb() {
   if (!orbCanvas) return;
@@ -250,7 +377,7 @@ function drawOrb(t) {
 
   // пунктир, що обертається
   ctx.save(); ctx.rotate(t * 0.00015);
-  ctx.setLineDash([2, 7]); ctx.strokeStyle = 'rgba(201,98,138,.55)';
+  ctx.setLineDash([2, 7]); ctx.strokeStyle = 'rgba(255,212,59,.55)';
   ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.stroke();
   ctx.restore();
 
@@ -268,64 +395,119 @@ function drawOrb(t) {
   ctx.beginPath(); ctx.arc(Math.cos(sa) * R * 0.78, Math.sin(sa) * R * 0.78, 3.5, 0, Math.PI * 2); ctx.fill();
   ctx.shadowBlur = 0;
 
-  // куб
+  // ---- хмара крапок, що збирається у фігури ----
+  const now = t, dt = Math.min(Math.max(now - (morph.last || now), 0), 50);
+  morph.last = now;
+  if (morph.t0 == null) morph.t0 = now;
+  const tl = morphTimeline(now - morph.t0);
+
+  // автоповорот: куб крутиться, пласкі фігури повертаються обличчям і ледь гойдаються
+  const flat = MORPH_SEQ[tl.to] !== 'cube';
+  if (!flat) {
+    morph.rotY += dt * 0.00035;
+    morph.rotX += (-0.55 + Math.sin(now * 0.0003) * 0.15 - morph.rotX) * 0.04;
+  } else {
+    const base = Math.round(morph.rotY / (Math.PI * 2)) * Math.PI * 2;
+    morph.rotY += (base + Math.sin(now * 0.0007) * 0.4 - morph.rotY) * 0.03;
+    morph.rotX += (-0.12 + Math.sin(now * 0.0005) * 0.08 - morph.rotX) * 0.03;
+  }
+
   tilt.x += (tiltTarget.x - tilt.x) * 0.05;
   tilt.y += (tiltTarget.y - tilt.y) * 0.05;
-  const ay = t * 0.00035 + tilt.y, ax = -0.55 + Math.sin(t * 0.0003) * 0.15 + tilt.x;
-  const S = R * 0.3, D = 5;
-  const RV = CUBE_V.map((v) => rotate(v, ax, ay));
-  const P = RV.map((v) => project(v, S, D));
-
-  // напівтонові крапки на гранях
-  const N = 7;
-  CUBE_F.forEach((f) => {
-    const [a, b, , d] = f.map((i) => RV[i]);
-    for (let i = 1; i < N; i++) for (let j = 1; j < N; j++) {
-      const u = i / N, v = j / N;
-      const p = [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u + (d[k] - a[k]) * v);
-      const q = project(p, S, D);
-      const al = depthAlpha(q[2]);
-      ctx.fillStyle = `rgba(201,98,138,${(al * 0.75).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(q[0], q[1], 1.3 * q[3], 0, Math.PI * 2); ctx.fill();
+  if (!spin.dragging) {
+    spin.x += spin.vx; spin.y += spin.vy;
+    spin.vx *= 0.95; spin.vy *= 0.95;
+    // після кидка фігура повільно повертається у свою позу
+    if (Math.abs(spin.vx) + Math.abs(spin.vy) < 0.002) {
+      spin.y = Math.atan2(Math.sin(spin.y), Math.cos(spin.y));
+      spin.x *= 0.97; spin.y *= 0.97;
     }
-  });
+  }
+  const ay = morph.rotY + tilt.y + spin.y, ax = morph.rotX + tilt.x + spin.x;
+  const S = R * 0.3, D = 5;
 
-  // ребра
-  CUBE_E.forEach(([a, b]) => {
-    ctx.strokeStyle = `rgba(247,240,241,${depthAlpha((P[a][2] + P[b][2]) / 2).toFixed(2)})`;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.stroke();
-  });
+  const A = MORPH_SHAPES[tl.fromKey], B = MORPH_SHAPES[tl.toKey];
+  for (let i = 0; i < MORPH_N; i++) {
+    const pa = A[i], pb = B[i];
+    let k = (tl.phase - morph.delay[i]) / (1 - 0.35);
+    k = k < 0 ? 0 : k > 1 ? 1 : k;
+    const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    const bulge = Math.sin(Math.PI * e) * 0.7;
+    const n = morph.noise[i];
+    const v = [
+      pa[0] + (pb[0] - pa[0]) * e + n[0] * bulge,
+      pa[1] + (pb[1] - pa[1]) * e + n[1] * bulge,
+      pa[2] + (pb[2] - pa[2]) * e + n[2] * bulge,
+    ];
+    const q = project(rotate(v, ax, ay), S, D);
 
-  // вершини
-  P.forEach((p, i) => {
-    ctx.globalAlpha = depthAlpha(p[2]);
-    ctx.fillStyle = i === 0 ? COL.accent : COL.text;
-    if (i === 0) { ctx.shadowColor = COL.accent; ctx.shadowBlur = 16; }
-    ctx.beginPath(); ctx.arc(p[0], p[1], (i === 0 ? 6 : 3.5) * p[3], 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-  });
+    // курсор розштовхує крапки
+    let tx = 0, ty = 0;
+    if (morph.mouse && !spin.dragging) {
+      const dx = q[0] + morph.ox[i] - morph.mouse.x, dy = q[1] + morph.oy[i] - morph.mouse.y;
+      const d = Math.hypot(dx, dy), rad = R * 0.22;
+      if (d < rad && d > 0.01) { const f = (1 - d / rad) * R * 0.12; tx = (dx / d) * f; ty = (dy / d) * f; }
+    }
+    morph.ox[i] += (tx - morph.ox[i]) * 0.12;
+    morph.oy[i] += (ty - morph.oy[i]) * 0.12;
+
+    const src = e < 0.5 ? pa : pb;
+    const al = depthAlpha(q[2]) * (src[4] ? 0.55 : 1);
+    ctx.globalAlpha = al;
+    ctx.fillStyle = src[3] ? COL.accent : COL.text;
+    ctx.beginPath();
+    ctx.arc(q[0] + morph.ox[i], q[1] + morph.oy[i], (src[4] ? 1.2 : 1.7) * q[3], 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.globalAlpha = 1;
-
-  // виносна лінія від акцентної вершини
-  const v0 = P[0];
-  ctx.strokeStyle = 'rgba(201,98,138,.5)';
-  ctx.beginPath(); ctx.moveTo(v0[0], v0[1]); ctx.lineTo(v0[0] + 30, v0[1] - 30); ctx.lineTo(v0[0] + 80, v0[1] - 30); ctx.stroke();
-  ctx.fillStyle = 'rgba(201,98,138,.85)';
-  ctx.font = '500 10px ui-monospace, Menlo, monospace';
-  ctx.fillText(`${v0[0].toFixed(0)}, ${v0[1].toFixed(0)}`, v0[0] + 34, v0[1] - 36);
+  if (numLabel) numLabel.textContent = 'N° 0' + (tl.to + 1);
 
   ctx.restore();
 
-  if (rotLabel) rotLabel.textContent = String(Math.round(((ay * 180) / Math.PI) % 360)).padStart(3, '0');
+  if (rotLabel) rotLabel.textContent = String(Math.round(((((ay * 180) / Math.PI) % 360) + 360) % 360)).padStart(3, '0');
 }
 
 if (orbCanvas) {
   sizeOrb();
   window.addEventListener('resize', () => { sizeOrb(); if (reduceMotion) drawOrb(1200); });
   new IntersectionObserver(([e]) => (orbVisible = e.isIntersecting)).observe(orbCanvas);
+  // тягнемо куб: горизонтально — навколо вертикальної осі, вертикально — нахил
+  const hint = document.querySelector('.orb__label--bl');
+  const hintText = hint ? hint.textContent : '';
+  orbCanvas.addEventListener('pointerdown', (e) => {
+    spin.dragging = true; spin.lx = e.clientX; spin.ly = e.clientY; spin.vx = spin.vy = 0;
+    try { orbCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+    orbCanvas.classList.add('is-dragging');
+  });
+  orbCanvas.addEventListener('pointermove', (e) => {
+    if (!spin.dragging) return;
+    const dx = e.clientX - spin.lx, dy = e.clientY - spin.ly;
+    spin.lx = e.clientX; spin.ly = e.clientY;
+    spin.vy = -dx * 0.012; spin.vx = dy * 0.012;
+    spin.y += spin.vy; spin.x += spin.vx;
+    if (reduceMotion) drawOrb(1200);
+  });
+  const release = () => {
+    spin.dragging = false;
+    orbCanvas.classList.remove('is-dragging');
+    if (reduceMotion) { spin.vx = spin.vy = 0; }
+  };
+  orbCanvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = orbCanvas.getBoundingClientRect();
+    morph.mouse = { x: e.clientX - r.left - W / 2, y: e.clientY - r.top - W / 2 };
+  });
+  orbCanvas.addEventListener('pointerleave', () => (morph.mouse = null));
+  orbCanvas.addEventListener('pointerup', release);
+  orbCanvas.addEventListener('pointercancel', release);
+  if (hint) {
+    orbCanvas.addEventListener('pointerenter', () => (hint.textContent = '[ покрутіть мене ]'));
+    orbCanvas.addEventListener('pointerleave', () => (hint.textContent = hintText));
+  }
+
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.querySelector('.hero').addEventListener('pointermove', (e) => {
+      if (spin.dragging) return;
       tiltTarget.y = (e.clientX / window.innerWidth - 0.5) * 0.8;
       tiltTarget.x = -(e.clientY / window.innerHeight - 0.5) * 0.5;
     });
@@ -360,3 +542,86 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     })
   );
 }
+
+// ---------- Підхід: міні-демо в картках ----------
+(() => {
+  const items = [...document.querySelectorAll('.why__item')].filter((el) => el.querySelector('.why__demo'));
+  if (!items.length) return;
+
+  function setOn(item, on) {
+    clearInterval(item._typer);
+    item.classList.toggle('is-on', on);
+    item.classList.remove('is-typed');
+    const t = item.querySelector('[data-type]');
+    if (!t) return;
+    if (!on) { t.textContent = t.dataset.from; return; }
+    const target = t.dataset.type;
+    if (reduceMotion) { t.textContent = target; item.classList.add('is-typed'); return; }
+    // спершу стираємо старий текст, потім друкуємо новий
+    let text = t.dataset.from, phase = text ? 'erase' : 'type';
+    item._typer = setInterval(() => {
+      if (phase === 'erase') {
+        text = text.slice(0, -1);
+        if (!text) phase = 'type';
+      } else {
+        text = target.slice(0, text.length + 1);
+        if (text === target) { clearInterval(item._typer); item.classList.add('is-typed'); }
+      }
+      t.textContent = text;
+    }, phase === 'erase' ? 28 : 45);
+  }
+
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    items.forEach((item) => {
+      item.addEventListener('mouseenter', () => setOn(item, true));
+      item.addEventListener('mouseleave', () => setOn(item, false));
+    });
+  } else {
+    // телефон: програємо, коли картка доїхала до середини екрана
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { setTimeout(() => setOn(e.target, true), 300); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -35% 0px' });
+    items.forEach((item) => io.observe(item));
+  }
+})();
+
+// ---------- Hero: «рентген» — під лінзою видно каркас і код ----------
+(() => {
+  const box = document.querySelector('.xray');
+  const view = box && box.querySelector('.xray__view');
+  if (!view) return;
+  const R = () => Math.round(view.clientWidth * 0.2);
+  let hovering = false, raf = 0;
+  const set = (x, y, r) => {
+    box.style.setProperty('--mx', x + 'px');
+    box.style.setProperty('--my', y + 'px');
+    if (r != null) box.style.setProperty('--r', r + 'px');
+  };
+
+  // поки ніхто не наводить — лінза сама повільно «оглядає» сайт
+  function roam(t) {
+    if (!hovering) {
+      const w = view.clientWidth, h = view.clientHeight;
+      set(w * (0.5 + 0.32 * Math.sin(t * 0.00045)), h * (0.5 + 0.3 * Math.sin(t * 0.0007 + 1)), Math.round(R() * 0.75));
+    }
+    raf = requestAnimationFrame(roam);
+  }
+  if (reduceMotion) {
+    set(view.clientWidth * 0.68, view.clientHeight * 0.42, Math.round(R() * 0.75));
+  } else {
+    new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf);
+      if (e.isIntersecting) raf = requestAnimationFrame(roam);
+    }).observe(view);
+  }
+
+  const move = (e) => {
+    const r = view.getBoundingClientRect();
+    set(e.clientX - r.left, e.clientY - r.top, R());
+  };
+  view.addEventListener('pointerenter', (e) => { hovering = true; move(e); });
+  view.addEventListener('pointermove', (e) => { hovering = true; move(e); });
+  view.addEventListener('pointerleave', () => { hovering = false; });
+})();
